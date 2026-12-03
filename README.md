@@ -4,9 +4,9 @@
 
 直接打开：
 
-**https://vvv-c-dev.github.io/global-immigration-data-analytics/**
+**https://global-immigration-analytics.streamlit.app/**
 
-这是 GitHub Pages 上的交互页面，包含六个分析。数据由 `build_pages.py` 从 `data/processed/` 导出。本机若要改 Streamlit 版本，运行下面的命令后打开 http://localhost:8501 。
+这是 Streamlit Community Cloud 上的交互面板，仓库 `master` 更新后会重新部署。静态副本在 GitHub Pages：https://vvv-c-dev.github.io/global-immigration-data-analytics/ ，数据由 `build_pages.py` 从 `data/processed/` 导出。本机运行下面的命令后打开 http://localhost:8501 。
 
 ## 页面
 
