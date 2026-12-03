@@ -1,0 +1,658 @@
+{
+  "retrieved_at_utc": "2026-12-03T14:37:34+00:00",
+  "join_key": [
+    "iso3",
+    "year"
+  ],
+  "iso3_rule": "World Bank, WPP, UNDP, UNHCR (cf_type=ISO), UNESCO, and OECD already publish ISO3. UN DESA migrant-stock location codes are joined on the numeric location code: UNSD M49 ISO-alpha3 first, then WPP LocID where the M49 overview lists no ISO3 (location 158, TWN). Country names are labels, not join keys.",
+  "tables": {
+    "master": {
+      "path": "data/processed/master.parquet",
+      "rows": 8330,
+      "columns": [
+        "iso3",
+        "country_name",
+        "year",
+        "wb_region",
+        "m49_region",
+        "m49_subregion",
+        "population_wb",
+        "gdp_pc_current_usd",
+        "gdp_pc_ppp_current_usd",
+        "unemployment_pct",
+        "population_wpp_persons",
+        "net_migration_wpp_persons",
+        "net_migration_rate_per_1000",
+        "wpp_variant",
+        "wpp_period",
+        "migrant_stock_persons",
+        "migrant_stock_pct_population",
+        "migrant_stock_basis",
+        "migrant_stock_coverage",
+        "emigrant_stock_persons",
+        "hdi"
+      ],
+      "sha256": "6670b50caa43de24b513bf876629c7dabe2623c459f446ba0d9de4da4db3325d",
+      "does_not_contain": [
+        "UNHCR refugee stocks",
+        "UNESCO students",
+        "OECD work inflows"
+      ]
+    },
+    "refugees": {
+      "path": "data/processed/refugees.parquet",
+      "rows": 5515,
+      "columns": [
+        "iso3",
+        "country_name",
+        "year",
+        "wb_region",
+        "refugees",
+        "asylum_seekers",
+        "returned_refugees",
+        "idps",
+        "returned_idps",
+        "stateless",
+        "ooc"
+      ],
+      "sha256": "b6508283a4241eaa05a9954c05c730aa6dcaf267049f38fc274a1d6eb982b7bd"
+    },
+    "skilled_migration": {
+      "path": "data/processed/skilled_migration.parquet",
+      "rows": 2672,
+      "columns": [
+        "iso3",
+        "country_name",
+        "year",
+        "wb_region",
+        "inbound_intl_students",
+        "inbound_intl_students_qualifier",
+        "oecd_permanent_work_inflows",
+        "oecd_work_inflow_status"
+      ],
+      "sha256": "90df26ee15364f369acfa3ba2b91150f883044e701d4ea2a7dcd2ff689b6a161"
+    }
+  },
+  "missingness": {
+    "master": [
+      {
+        "column": "iso3",
+        "non_null": 8330,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 238,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "country_name",
+        "non_null": 8330,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 238,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "year",
+        "non_null": 8330,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": null,
+        "year_min": null,
+        "year_max": null
+      },
+      {
+        "column": "wb_region",
+        "non_null": 7595,
+        "missing": 735,
+        "missing_pct": 8.82,
+        "iso3": 217,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "m49_region",
+        "non_null": 8225,
+        "missing": 105,
+        "missing_pct": 1.26,
+        "iso3": 235,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "m49_subregion",
+        "non_null": 8225,
+        "missing": 105,
+        "missing_pct": 1.26,
+        "iso3": 235,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "population_wb",
+        "non_null": 7595,
+        "missing": 735,
+        "missing_pct": 8.82,
+        "iso3": 217,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "gdp_pc_current_usd",
+        "non_null": 7215,
+        "missing": 1115,
+        "missing_pct": 13.39,
+        "iso3": 214,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "gdp_pc_ppp_current_usd",
+        "non_null": 6835,
+        "missing": 1495,
+        "missing_pct": 17.95,
+        "iso3": 203,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "unemployment_pct",
+        "non_null": 6349,
+        "missing": 1981,
+        "missing_pct": 23.78,
+        "iso3": 187,
+        "year_min": 1991,
+        "year_max": 2024
+      },
+      {
+        "column": "population_wpp_persons",
+        "non_null": 8295,
+        "missing": 35,
+        "missing_pct": 0.42,
+        "iso3": 237,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "net_migration_wpp_persons",
+        "non_null": 8295,
+        "missing": 35,
+        "missing_pct": 0.42,
+        "iso3": 237,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "net_migration_rate_per_1000",
+        "non_null": 8295,
+        "missing": 35,
+        "missing_pct": 0.42,
+        "iso3": 237,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "wpp_variant",
+        "non_null": 8295,
+        "missing": 35,
+        "missing_pct": 0.42,
+        "iso3": 237,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "wpp_period",
+        "non_null": 8295,
+        "missing": 35,
+        "missing_pct": 0.42,
+        "iso3": 237,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "migrant_stock_persons",
+        "non_null": 1856,
+        "missing": 6474,
+        "missing_pct": 77.72,
+        "iso3": 232,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "migrant_stock_pct_population",
+        "non_null": 1856,
+        "missing": 6474,
+        "missing_pct": 77.72,
+        "iso3": 232,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "migrant_stock_basis",
+        "non_null": 1856,
+        "missing": 6474,
+        "missing_pct": 77.72,
+        "iso3": 232,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "migrant_stock_coverage",
+        "non_null": 344,
+        "missing": 7986,
+        "missing_pct": 95.87,
+        "iso3": 43,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "emigrant_stock_persons",
+        "non_null": 1856,
+        "missing": 6474,
+        "missing_pct": 77.72,
+        "iso3": 232,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "hdi",
+        "non_null": 5940,
+        "missing": 2390,
+        "missing_pct": 28.69,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2023
+      }
+    ],
+    "refugees": [
+      {
+        "column": "iso3",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "country_name",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "year",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": null,
+        "year_min": null,
+        "year_max": null
+      },
+      {
+        "column": "wb_region",
+        "non_null": 5503,
+        "missing": 12,
+        "missing_pct": 0.22,
+        "iso3": 190,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "refugees",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "asylum_seekers",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "returned_refugees",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "idps",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "returned_idps",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "stateless",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2024
+      },
+      {
+        "column": "ooc",
+        "non_null": 5515,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 193,
+        "year_min": 1990,
+        "year_max": 2024
+      }
+    ],
+    "skilled_migration": [
+      {
+        "column": "iso3",
+        "non_null": 2672,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 191,
+        "year_min": 1998,
+        "year_max": 2024
+      },
+      {
+        "column": "country_name",
+        "non_null": 2672,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 191,
+        "year_min": 1998,
+        "year_max": 2024
+      },
+      {
+        "column": "year",
+        "non_null": 2672,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": null,
+        "year_min": null,
+        "year_max": null
+      },
+      {
+        "column": "wb_region",
+        "non_null": 2610,
+        "missing": 62,
+        "missing_pct": 2.32,
+        "iso3": 185,
+        "year_min": 1998,
+        "year_max": 2024
+      },
+      {
+        "column": "inbound_intl_students",
+        "non_null": 2652,
+        "missing": 20,
+        "missing_pct": 0.75,
+        "iso3": 191,
+        "year_min": 1998,
+        "year_max": 2024
+      },
+      {
+        "column": "inbound_intl_students_qualifier",
+        "non_null": 36,
+        "missing": 2636,
+        "missing_pct": 98.65,
+        "iso3": 9,
+        "year_min": 1998,
+        "year_max": 2018
+      },
+      {
+        "column": "oecd_permanent_work_inflows",
+        "non_null": 317,
+        "missing": 2355,
+        "missing_pct": 88.14,
+        "iso3": 29,
+        "year_min": 2014,
+        "year_max": 2024
+      },
+      {
+        "column": "oecd_work_inflow_status",
+        "non_null": 317,
+        "missing": 2355,
+        "missing_pct": 88.14,
+        "iso3": 29,
+        "year_min": 2014,
+        "year_max": 2024
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "unsd_m49",
+      "publisher": "United Nations Statistics Division",
+      "url": "https://unstats.un.org/unsd/methodology/m49/overview/",
+      "local_file": "data/raw/m49_overview.html",
+      "bytes": 1721575,
+      "sha256": "b9048114f6e7f2abda83bf03d4263c9d7cd1bd7230e3d0461025ee7839a7a1fb",
+      "role": "Join UN numeric location codes to ISO 3166-1 alpha-3. Names are not used as keys.",
+      "rows": 248
+    },
+    {
+      "id": "worldbank_wdi",
+      "publisher": "World Bank, World Development Indicators",
+      "url": "https://api.worldbank.org/v2/",
+      "local_file": "data/raw/worldbank_countries.json",
+      "bytes": 113954,
+      "sha256": "c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce",
+      "indicator_files": {
+        "population_wb": {
+          "code": "SP.POP.TOTL",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=20000&date=1990:2024",
+          "sha256": "471294a1b2c379315baf1aebc1f831916f16700def62e9b3303987edfffe54d8",
+          "lastupdated": "2026-11-11",
+          "pages": 1,
+          "total": 9310
+        },
+        "gdp_pc_current_usd": {
+          "code": "NY.GDP.PCAP.CD",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?format=json&per_page=20000&date=1990:2024",
+          "sha256": "1080a6d6fa5c77997e5ca3c649dc308d97b80574f07af2ea388c12ec28d7b382",
+          "lastupdated": "2026-11-11",
+          "pages": 1,
+          "total": 9310
+        },
+        "gdp_pc_ppp_current_usd": {
+          "code": "NY.GDP.PCAP.PP.CD",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.PP.CD?format=json&per_page=20000&date=1990:2024",
+          "sha256": "77308fe98fa237ad2cd559d607ed474b1c598a1ed343a9b13d624b0fb8e258fc",
+          "lastupdated": "2026-11-11",
+          "pages": 1,
+          "total": 9310
+        },
+        "unemployment_pct": {
+          "code": "SL.UEM.TOTL.ZS",
+          "url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&per_page=20000&date=1990:2024",
+          "sha256": "517cd29bba5d1c56ee868c0f32cc0c6e4a5e9ef20dc57577ef6ac9c264eab9b5",
+          "lastupdated": "2026-11-11",
+          "pages": 1,
+          "total": 9310
+        }
+      },
+      "country_metadata_url": "https://api.worldbank.org/v2/country?format=json&per_page=400",
+      "rows": 7595,
+      "notes": "Aggregates are removed with the API region id 'NA', not by country name. Indicator rows are kept only when countryiso3code matches the country-list ISO3."
+    },
+    {
+      "id": "un_wpp_2024",
+      "publisher": "United Nations DESA, Population Division",
+      "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_Medium.csv.gz",
+      "local_file": "data/raw/WPP2024_Demographic_Indicators_Medium.csv.gz",
+      "bytes": 16557272,
+      "sha256": "286ac36bb1415e2e1ade03acfef0a29f0e4c087e2f78e38c48f50c5df89082bc",
+      "notes_url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Demographic_Indicators_notes.csv",
+      "notes_sha256": "c6063ba18b23e899c02bb7f9c78b6e410f25b30cb9d40b66eda032e1127bea49",
+      "rows": 8295,
+      "citation": "United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition.",
+      "notes": "Annual net migration is the WPP flow series. International Migrant Stock is a stock, so it is not used as net inflow. TPopulation1July and NetMigrations are published in thousands and multiplied by 1,000. net_migration_rate_per_1000 is the published CNMR, not a recomputed ratio. WPP 2024 estimates run through 2023; 2024 in this medium file is the medium-variant projection and is flagged in wpp_period. LocID is also returned as a numeric code-to-ISO3 map. The UNSD M49 overview does not list location 158; WPP publishes that LocID with ISO3 TWN."
+    },
+    {
+      "id": "un_desa_ims_2024",
+      "publisher": "United Nations DESA, Population Division",
+      "url": "https://www.un.org/development/desa/pd/content/international-migrant-stock",
+      "local_file": "data/raw/undesa_pd_2024_ims_stock_by_sex_and_destination.xlsx",
+      "bytes": 541936,
+      "sha256": "894fe0637f649e9eb2555915e7f5d6e9818a913b7653c8d7b5e3803fc236ce82",
+      "origin_url": "https://www.un.org/development/desa/pd/sites/www.un.org.development.desa.pd/files/undesa_pd_2024_ims_stock_by_sex_and_origin.xlsx",
+      "origin_sha256": "67a6683e3993805da8df1c014d24e5b824e657877559e4f674e14fc10362b94c",
+      "destination_rows": 1856,
+      "origin_rows": 1856,
+      "license": "CC BY 3.0 IGO",
+      "citation": "United Nations Department of Economic and Social Affairs, Population Division (2024). International Migrant Stock 2024.",
+      "notes": "Benchmark years only: 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2024. No interpolation. Location code is joined to ISO3 through UNSD M49, and through WPP LocID only where the M49 overview has no ISO3. emigrant_stock_persons is the published origin stock and is the diaspora-network measure; it is not a separately estimated network index. migrant_stock_pct_population is the published Table 3 percentage."
+    },
+    {
+      "id": "undp_hdi_hdr2025",
+      "publisher": "UNDP Human Development Report Office",
+      "url": "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv",
+      "local_file": "data/raw/HDR25_Composite_indices_complete_time_series.csv",
+      "bytes": 2001263,
+      "sha256": "61ed82e5b66c88dfca8ff9fac775c63981ecab6a254862af97acacc41c143117",
+      "documentation_url": "https://hdr.undp.org/data-center/documentation-and-downloads",
+      "rows": 5940,
+      "encoding": "cp1252",
+      "notes": "Aggregate rows whose iso3 starts with ZZ are excluded. Only the hdi_YYYY columns are used."
+    },
+    {
+      "id": "unhcr_refugee_statistics",
+      "publisher": "UNHCR Refugee Data Finder",
+      "url": "https://api.unhcr.org/population/v1/population/",
+      "local_file": "data/raw/unhcr_population_coa_1990_2024.json",
+      "bytes": 1694244,
+      "sha256": "abe7633f3f4fab04895f2054dfbb4baaadf0ae3f653e2dd67e385b3f3d2a53af",
+      "query": {
+        "yearFrom": 1990,
+        "yearTo": 2024,
+        "coa_all": true,
+        "cf_type": "ISO",
+        "coo": "omitted so the API returns the asylum-country total"
+      },
+      "rows": 5515,
+      "dropped_non_country_codes": [
+        "UNK"
+      ],
+      "documentation_url": "https://api.unhcr.org/docs/refugee-statistics.html",
+      "notes": "Country-of-asylum stocks only. This table is not merged with migrant stock, international students, or OECD work inflows. '-' is stored as missing."
+    },
+    {
+      "id": "unesco_uis_inbound_students",
+      "publisher": "UNESCO Institute for Statistics",
+      "url": "https://api.uis.unesco.org/api/public/data/indicators?indicator=26637",
+      "local_file": "data/raw/uis_inbound_students_26637.json",
+      "bytes": 996885,
+      "sha256": "6d9b2808322920a4ab6dcf505ec2ab90891994d3733dfe16c5fa9a1b110f3945",
+      "indicator_code": "26637",
+      "indicator_name": "Total inbound internationally mobile students, both sexes (number)",
+      "geounit_url": "https://api.uis.unesco.org/api/public/definitions/geounits?geoUnitType=NATIONAL",
+      "geounit_sha256": "2c47d42f82b6c5b2227ac3b270a1bdcdd2da694d00b78c5477633256924c452c",
+      "rows": 2652,
+      "license": "CC BY-SA 4.0",
+      "notes": "National geo units only, using the UIS national code list. This series is written to skilled_migration.parquet and is not merged into refugees or master."
+    },
+    {
+      "id": "oecd_permanent_work_inflows",
+      "publisher": "OECD",
+      "url": "https://sdmx.oecd.org/public/rest/data/OECD.ELS.IMD,DSD_MIG_INT@DF_MIG_INT_PER/all?startPeriod=1990&endPeriod=2024&format=csvfilewithlabels",
+      "local_file": "data/raw/oecd_permanent_inflows.csv",
+      "bytes": 436889,
+      "sha256": "c4a68cf8e3984612fe48a3a16e0280c434d1685dfaf63ad5275e88f83fff1b0e",
+      "dataset": "OECD.ELS.IMD:DSD_MIG_INT@DF_MIG_INT_PER",
+      "migration_type": "WO Work",
+      "rows": 317,
+      "license": "CC BY 4.0",
+      "notes": "Only the Work entry category is kept. Humanitarian, family, free-movement, accompanying family, and other categories are discarded so forced migration is not mixed into the skilled-migration table. Values are persons (UNIT_MULT 0)."
+    }
+  ],
+  "iso3_filled_from_wpp_locid": [
+    {
+      "m49": 158,
+      "iso3": "TWN"
+    },
+    {
+      "m49": 412,
+      "iso3": "XKX"
+    }
+  ],
+  "unmapped_migrant_stock_locations": {
+    "destination": [
+      {
+        "m49": 830,
+        "location_name": "Channel Islands*"
+      }
+    ],
+    "origin": [
+      {
+        "m49": 830,
+        "location_name": "Channel Islands*"
+      }
+    ]
+  },
+  "not_ingested": [
+    {
+      "id": "gtci",
+      "publisher": "INSEAD and Portulans Institute",
+      "url": "https://www.globaltalentcompetitivenessindex.org/",
+      "report_url": "https://www.globaltalentcompetitivenessindex.org/wp-content/uploads/reports/2025/global-talent-competitiveness-index-2025.pdf",
+      "reason": "GTCI 2025 does not publish a bulk open data file. The report states that its contents are proprietary and may not be reproduced without permission, so scores were not transcribed."
+    },
+    {
+      "id": "iom_global_migration_data_portal",
+      "publisher": "IOM GMDAC",
+      "url": "https://www.migrationdataportal.org/handbooks/global-migration-data-portal-api-documentation",
+      "reason": "The portal API requires an api-key and was not called. Its international series largely redistribute UN and World Bank data, which were downloaded from those publishers instead."
+    },
+    {
+      "id": "policy_events",
+      "publisher": "OECD International Migration Outlook; USCIS; IRCC; Migration Policy Institute",
+      "url": "https://www.oecd.org/en/publications/international-migration-outlook_1999124x.html",
+      "reason": "No official cross-country file of dated policy events with numeric difficulty deltas was found. USCIS, IRCC, and MPI publish narrative or country pages, not a bulk scored panel. policy_events was not created."
+    },
+    {
+      "id": "oecd_visa_refusal_and_points_thresholds",
+      "publisher": "OECD",
+      "url": "https://data-explorer.oecd.org/",
+      "reason": "The retrieved OECD migration dataflow is permanent-type inflows by entry category. It does not contain visa refusal rates or points-system thresholds, so no calibration series was created."
+    }
+  ],
+  "derivations": [
+    {
+      "column": "population_wpp_persons",
+      "formula": "TPopulation1July * 1000",
+      "reason": "WPP notes publish this indicator in thousands."
+    },
+    {
+      "column": "net_migration_wpp_persons",
+      "formula": "NetMigrations * 1000",
+      "reason": "WPP notes publish this indicator in thousands."
+    },
+    {
+      "column": "wpp_period",
+      "formula": "estimate if year <= 2023 else medium_projection",
+      "reason": "WPP 2024 documentation: estimates cover 1950-2023; the medium variant projects 2024 onward."
+    }
+  ]
+}
