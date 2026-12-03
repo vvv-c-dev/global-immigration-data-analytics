@@ -1,7 +1,9 @@
 """Interactive shell for net-inflow attractiveness.
 
-Tab 1 draws the bubble chart. The ranking tab lists 1990-2024 net-inflow leaders.
-Tab 3 fits the net-migration regression. The timeline tab plots policy events.
+The bubble tab compares net inflow with GDP and migrant stock. The ranking tab
+lists 1990-2024 net-inflow leaders. The attractiveness tab scores the four
+official dimensions that have a bulk file. The regression tab fits that same
+sample. The timeline tab plots policy events.
 """
 
 from pathlib import Path
@@ -157,14 +159,26 @@ def _zscore(values: pd.Series) -> pd.Series:
 
 
 @st.cache_data
-def fit_net_migration() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """OLS of the published net-migration rate on the available attractiveness dimensions.
+def analysis_sample() -> pd.DataFrame:
+    """Country-years with every attractiveness input that has an official bulk file.
 
-    GTCI is omitted because no bulk score file was ingested. Predictors are
-    standardized inside the estimation sample. Students stay in their own table
-    and are joined here on ISO3 and year only for this regression.
+    Students stay in the skilled table and are joined on ISO3 and year. GTCI is
+    absent. The 2024 medium projection is excluded.
     """
-    master = pd.read_parquet(MASTER_PATH)
+    master = pd.read_parquet(
+        MASTER_PATH,
+        columns=[
+            "iso3",
+            "country_name",
+            "year",
+            "wb_region",
+            "gdp_pc_current_usd",
+            "hdi",
+            "emigrant_stock_persons",
+            "net_migration_rate_per_1000",
+            "wpp_period",
+        ],
+    )
     students = pd.read_parquet(SKILLED_PATH)[["iso3", "year", "inbound_intl_students"]]
     frame = master.merge(students, on=["iso3", "year"], how="inner")
     frame = frame.dropna(
@@ -182,6 +196,84 @@ def fit_net_migration() -> tuple[pd.DataFrame, pd.DataFrame]:
         & frame["inbound_intl_students"].gt(0)
         & frame["wpp_period"].eq("estimate")
     ].copy()
+    frame["year"] = frame["year"].astype(int)
+    return frame.reset_index(drop=True)
+
+
+@st.cache_data
+def attractiveness_scores() -> pd.DataFrame:
+    """Equal-weight sum of within-year z-scores. GTCI is not imputed."""
+    frame = analysis_sample()
+    pieces = []
+    for _, group in frame.groupby("year", sort=True):
+        group = group.copy()
+        group["z_log_gdp"] = _zscore(np.log(group["gdp_pc_current_usd"]))
+        group["z_hdi"] = _zscore(group["hdi"])
+        group["z_log_emigrant"] = _zscore(np.log(group["emigrant_stock_persons"]))
+        group["z_log_students"] = _zscore(np.log(group["inbound_intl_students"]))
+        group["attractiveness"] = group[
+            ["z_log_gdp", "z_hdi", "z_log_emigrant", "z_log_students"]
+        ].sum(axis=1)
+        pieces.append(group)
+    scored = pd.concat(pieces, ignore_index=True)
+    region = scored["wb_region"].astype("string").str.strip().map(WB_REGION_ZH)
+    scored["region"] = region.fillna("未分区")
+    scored["net_inflow_pct"] = scored["net_migration_rate_per_1000"] / 10
+    return scored
+
+
+def attractiveness_scatter(year_frame: pd.DataFrame, year: int) -> go.Figure:
+    figure = px.scatter(
+        year_frame,
+        x="attractiveness",
+        y="net_inflow_pct",
+        color="region",
+        color_discrete_map=REGION_COLORS,
+        hover_name="country_name",
+        custom_data=["z_log_gdp", "z_hdi", "z_log_emigrant", "z_log_students"],
+    )
+    figure.update_traces(
+        marker=dict(size=12, line=dict(width=0.5, color="#0e1117"), opacity=0.88),
+        hovertemplate=(
+            "<b>%{hovertext}</b><br>"
+            "吸引力得分：%{x:.2f}<br>"
+            "净流入占比：%{y:.2f}%<br>"
+            "人均 GDP：%{customdata[0]:.2f}<br>"
+            "HDI：%{customdata[1]:.2f}<br>"
+            "侨民存量：%{customdata[2]:.2f}<br>"
+            "入境留学生：%{customdata[3]:.2f}"
+            "<extra></extra>"
+        ),
+    )
+    figure.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="#0e1117",
+        plot_bgcolor="#161b22",
+        font=dict(family=FONT, size=15, color="#f0f3f6"),
+        title=dict(
+            text=f"{year} 年吸引力得分与净流入占比<br><sup>四项等权，缺 GTCI</sup>",
+            font=dict(size=22, color="#f8fafc"),
+            x=0.01,
+            xanchor="left",
+        ),
+        xaxis=dict(title="吸引力得分（当年标准化后相加）", gridcolor="#2a3140", zerolinecolor="#64748b"),
+        yaxis=dict(title="净流入占比（%）", gridcolor="#2a3140", zerolinecolor="#64748b"),
+        legend=dict(title="地区", orientation="h", yanchor="top", y=-0.22, x=0, font=dict(size=12)),
+        margin=dict(l=70, r=24, t=78, b=120),
+        height=640,
+    )
+    return figure
+
+
+@st.cache_data
+def fit_net_migration() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """OLS of the published net-migration rate on the available attractiveness dimensions.
+
+    GTCI is omitted because no bulk score file was ingested. Predictors are
+    standardized inside the pooled estimation sample. Students stay in their own table
+    and are joined on ISO3 and year only for this regression.
+    """
+    frame = analysis_sample()
     frame["z_log_gdp"] = _zscore(np.log(frame["gdp_pc_current_usd"]))
     frame["z_hdi"] = _zscore(frame["hdi"])
     frame["z_log_emigrant"] = _zscore(np.log(frame["emigrant_stock_persons"]))
@@ -457,8 +549,8 @@ def main() -> None:
         initial_sidebar_state="collapsed",
     )
     st.title("高净流入国家的吸引力与移民难度")
-    bubble_tab, ranking_tab, regression_tab, timeline_tab = st.tabs(
-        ["净流入与吸引力", "净流入排名", "回归", "政策时间线"]
+    bubble_tab, ranking_tab, score_tab, regression_tab, timeline_tab = st.tabs(
+        ["净流入与吸引力", "净流入排名", "吸引力得分", "回归", "政策时间线"]
     )
 
     with bubble_tab:
@@ -505,6 +597,34 @@ def main() -> None:
             "累计净流入是 WPP 年净迁移人数在 1990–2024 年的合计。"
             "年均净流入占比是公布的每千人净迁移率的平均值再除以 10。"
             "只保留至少有 30 个年份数据的国家或地区。2024 年是中方案预测，已经计入合计。"
+        )
+
+    with score_tab:
+        scored = attractiveness_scores()
+        score_years = sorted(int(year) for year in scored["year"].unique())
+        score_year = st.select_slider("得分年份", options=score_years, value=score_years[-1])
+        score_year_frame = scored.loc[scored["year"].eq(score_year)]
+        top_score = score_year_frame.nlargest(15, "attractiveness")
+        score_bar, score_scatter = st.columns(2)
+        with score_bar:
+            st.plotly_chart(
+                ranking_figure(
+                    top_score,
+                    "attractiveness",
+                    f"{score_year} 年吸引力得分 Top 15",
+                    "四项 z 分数之和",
+                    "%{x:.2f}",
+                ),
+                width="stretch",
+            )
+        with score_scatter:
+            st.plotly_chart(attractiveness_scatter(score_year_frame, score_year), width="stretch")
+        st.caption(
+            f"{score_year} 年有 {len(score_year_frame)} 个国家四项数据齐全。"
+            "得分是当年截面上 z(对数人均 GDP) + z(HDI) + z(对数侨民存量) + z(对数入境留学生)，四项等权。"
+            "侨民存量是联合国来源国存量，入境留学生来自 UNESCO，按 ISO3 和年份连接，没有并入主表。"
+            "GTCI 没有可下载的官方分数表，所以没有第五项，也没有用其他数字代替。"
+            "这些年份与移民存量的基准年重合，并且都在 WPP 估计期内。"
         )
 
     with regression_tab:
