@@ -1,5 +1,5 @@
 {
-  "retrieved_at_utc": "2026-12-03T14:37:34+00:00",
+  "retrieved_at_utc": "2026-12-03T14:46:18+00:00",
   "join_key": [
     "iso3",
     "year"
@@ -71,6 +71,24 @@
         "oecd_work_inflow_status"
       ],
       "sha256": "90df26ee15364f369acfa3ba2b91150f883044e701d4ea2a7dcd2ff689b6a161"
+    },
+    "policy_events": {
+      "path": "data/processed/policy_events.parquet",
+      "rows": 29,
+      "columns": [
+        "country",
+        "country_iso3",
+        "year",
+        "event",
+        "policy_type",
+        "difficulty_delta",
+        "source_url"
+      ],
+      "sha256": "904c6bbb54e2e60330181bb805d1600706f1996318d66416bf5c277c66a5d5da",
+      "preserved_verbatim": [
+        "difficulty_delta"
+      ],
+      "rank": "not present in the supplied file; not created"
     }
   },
   "missingness": {
@@ -439,6 +457,71 @@
         "year_min": 2014,
         "year_max": 2024
       }
+    ],
+    "policy_events": [
+      {
+        "column": "country",
+        "non_null": 29,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 7,
+        "year_min": 1965,
+        "year_max": 2025
+      },
+      {
+        "column": "country_iso3",
+        "non_null": 29,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 7,
+        "year_min": 1965,
+        "year_max": 2025
+      },
+      {
+        "column": "year",
+        "non_null": 29,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": null,
+        "year_min": null,
+        "year_max": null
+      },
+      {
+        "column": "event",
+        "non_null": 29,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 7,
+        "year_min": 1965,
+        "year_max": 2025
+      },
+      {
+        "column": "policy_type",
+        "non_null": 29,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 7,
+        "year_min": 1965,
+        "year_max": 2025
+      },
+      {
+        "column": "difficulty_delta",
+        "non_null": 29,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 7,
+        "year_min": 1965,
+        "year_max": 2025
+      },
+      {
+        "column": "source_url",
+        "non_null": 29,
+        "missing": 0,
+        "missing_pct": 0.0,
+        "iso3": 7,
+        "year_min": 1965,
+        "year_max": 2025
+      }
     ]
   },
   "sources": [
@@ -585,6 +668,26 @@
       "rows": 317,
       "license": "CC BY 4.0",
       "notes": "Only the Work entry category is kept. Humanitarian, family, free-movement, accompanying family, and other categories are discarded so forced migration is not mixed into the skilled-migration table. Values are persons (UNIT_MULT 0)."
+    },
+    {
+      "id": "policy_events_supplied",
+      "publisher": "User-supplied event list; each row keeps its own source_url",
+      "url": "data/supplied/policy_events.csv",
+      "local_file": "data/supplied/policy_events.csv",
+      "bytes": 3313,
+      "sha256": "8c79d59fe3b78a292a96f8a0b9e7f4617613425d76082e89a59c4bf3cffd5513",
+      "rows": 29,
+      "columns": [
+        "country",
+        "country_iso3",
+        "year",
+        "event",
+        "policy_type",
+        "difficulty_delta",
+        "source_url"
+      ],
+      "rank_column": "absent_not_created",
+      "notes": "Copied byte-for-byte from the supplied CSV. difficulty_delta is stored as the same integer; it is not rescaled, cumulated, or replaced. No rank column is added when the file does not have one. Rows are not merged into master, refugees, or skilled_migration."
     }
   ],
   "iso3_filled_from_wpp_locid": [
@@ -626,10 +729,10 @@
       "reason": "The portal API requires an api-key and was not called. Its international series largely redistribute UN and World Bank data, which were downloaded from those publishers instead."
     },
     {
-      "id": "policy_events",
+      "id": "policy_difficulty_calibration",
       "publisher": "OECD International Migration Outlook; USCIS; IRCC; Migration Policy Institute",
       "url": "https://www.oecd.org/en/publications/international-migration-outlook_1999124x.html",
-      "reason": "No official cross-country file of dated policy events with numeric difficulty deltas was found. USCIS, IRCC, and MPI publish narrative or country pages, not a bulk scored panel. policy_events was not created."
+      "reason": "No official bulk file of visa refusal rates or points thresholds was downloaded. The supplied policy_events difficulty_delta values were left unchanged and were not calibrated."
     },
     {
       "id": "oecd_visa_refusal_and_points_thresholds",

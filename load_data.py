@@ -662,11 +662,12 @@ def coverage(frame: pd.DataFrame) -> list[dict]:
         observed = frame[column].dropna()
         year_min = year_max = None
         countries = None
-        if column != "year" and "year" in frame.columns and observed.shape[0]:
+        code_column = "iso3" if "iso3" in frame.columns else "country_iso3" if "country_iso3" in frame.columns else None
+        if column != "year" and code_column and "year" in frame.columns and observed.shape[0]:
             years = frame.loc[frame[column].notna(), "year"]
             year_min = int(years.min())
             year_max = int(years.max())
-            countries = int(frame.loc[frame[column].notna(), "iso3"].nunique())
+            countries = int(frame.loc[frame[column].notna(), code_column].nunique())
         rows.append(
             {
                 "column": column,
@@ -682,10 +683,89 @@ def coverage(frame: pd.DataFrame) -> list[dict]:
 
 
 def print_coverage(title: str, frame: pd.DataFrame) -> None:
+    code_column = "iso3" if "iso3" in frame.columns else "country_iso3"
     print(f"\n{title} shape: {frame.shape[0]} rows x {frame.shape[1]} columns")
-    print(f"  iso3: {frame['iso3'].nunique()}   years: {int(frame['year'].min())}-{int(frame['year'].max())}")
+    print(
+        f"  {code_column}: {frame[code_column].nunique()}   "
+        f"years: {int(frame['year'].min())}-{int(frame['year'].max())}"
+    )
     report = pd.DataFrame(coverage(frame))
     print(report.to_string(index=False))
+
+
+def load_policy_events() -> tuple[pd.DataFrame, dict]:
+    """Read the supplied event list. difficulty_delta and rank are never recalculated.
+
+    Rank is copied through only when the file already contains that column.
+    """
+    path = ROOT / "data" / "supplied" / "policy_events.csv"
+    if not path.exists():
+        raise RuntimeError(f"Supplied policy file is missing: {path}")
+    # Event titles contain unquoted thousands separators (£38,700, €43,800, S$5,500).
+    # Split from the right so those commas stay in the event text and difficulty_delta
+    # remains the original token.
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    header = lines[0].split(",")
+    required = ["country", "country_iso3", "year", "event", "policy_type", "difficulty_delta", "source_url"]
+    if header[: len(required)] != required:
+        raise RuntimeError(f"policy_events.csv header is {header}, expected {required}.")
+    rows = []
+    for line_number, line in enumerate(lines[1:], start=2):
+        if not line.strip():
+            continue
+        parts = line.split(",")
+        if len(parts) < 7:
+            raise RuntimeError(f"policy_events.csv line {line_number} has fewer than 7 fields.")
+        rows.append(
+            {
+                "country": parts[0],
+                "country_iso3": parts[1],
+                "year": parts[2],
+                "event": ",".join(parts[3:-3]),
+                "policy_type": parts[-3],
+                "difficulty_delta": parts[-2],
+                "source_url": parts[-1],
+                **({"rank": parts[header.index("rank")]} if "rank" in header else {}),
+            }
+        )
+    raw = pd.DataFrame(rows, columns=header if "rank" in header else required)
+    required = ["country", "country_iso3", "year", "event", "policy_type", "difficulty_delta", "source_url"]
+    missing = [column for column in required if column not in raw.columns]
+    if missing:
+        raise RuntimeError(f"policy_events.csv is missing columns: {missing}")
+    delta_text = raw["difficulty_delta"].str.strip()
+    if not delta_text.str.fullmatch(r"[+-]?\d+").all():
+        raise RuntimeError("Refusing to rewrite difficulty_delta: a value is not a plain integer.")
+    parsed_delta = pd.to_numeric(delta_text, errors="coerce")
+    comparable = delta_text.str.replace("+", "", regex=False)
+    if parsed_delta.isna().any() or not parsed_delta.astype("int64").astype(str).eq(comparable).all():
+        raise RuntimeError("Refusing to store difficulty_delta because the numeric value would change.")
+    frame = raw.copy()
+    frame["difficulty_delta"] = parsed_delta.astype("int64")
+    frame["year"] = pd.to_numeric(frame["year"], errors="raise").astype("int64")
+    frame["country_iso3"] = iso3_series(frame["country_iso3"])
+    if not frame["country_iso3"].str.match(ISO3_RE, na=False).all():
+        raise RuntimeError("country_iso3 contains a value that is not an ISO3 code.")
+    if "rank" in raw.columns:
+        frame["rank"] = raw["rank"]
+    frame = frame[list(raw.columns)]
+    if "rank" not in raw.columns and "rank" in frame.columns:
+        raise RuntimeError("rank was not in the source file and must not be created.")
+    record = source_record(
+        "policy_events_supplied",
+        "User-supplied event list; each row keeps its own source_url",
+        "data/supplied/policy_events.csv",
+        path,
+        rows=int(len(frame)),
+        columns=frame.columns.tolist(),
+        rank_column="preserved" if "rank" in frame.columns else "absent_not_created",
+        notes=(
+            "Copied byte-for-byte from the supplied CSV. difficulty_delta is stored as the same integer; "
+            "it is not rescaled, cumulated, or replaced. No rank column is added when the file does not have one. "
+            "Rows are not merged into master, refugees, or skilled_migration."
+        ),
+    )
+    return frame, record
 
 
 def build_labels(*frames: pd.DataFrame) -> pd.DataFrame:
@@ -726,6 +806,8 @@ def main() -> None:
     students, student_record = load_students(args.refresh)
     print("8/8 OECD permanent work inflows")
     oecd_work, oecd_record = load_oecd_work(args.refresh)
+    print("policy events (supplied file; difficulty_delta and rank are not rewritten)")
+    policy_events, policy_record = load_policy_events()
 
     wpp_labels = wpp[["iso3", "wpp_name"]].drop_duplicates()
     require_unique(wpp_labels, ["iso3"], "WPP names")
@@ -824,12 +906,16 @@ def main() -> None:
     if set(refugees.columns).intersection(skilled.columns) - {"iso3", "country_name", "year", "wb_region"}:
         raise RuntimeError("refugee and skilled tables share a measure column.")
 
+    if "difficulty_delta" in master.columns or "rank" in master.columns:
+        raise RuntimeError("policy difficulty_delta and rank must stay out of master.")
     master_path = PROCESSED / "master.parquet"
     refugee_path = PROCESSED / "refugees.parquet"
     skilled_path = PROCESSED / "skilled_migration.parquet"
+    policy_path = PROCESSED / "policy_events.parquet"
     master.to_parquet(master_path, index=False)
     refugees.to_parquet(refugee_path, index=False)
     skilled.to_parquet(skilled_path, index=False)
+    policy_events.to_parquet(policy_path, index=False)
 
     not_ingested = [
         {
@@ -852,13 +938,12 @@ def main() -> None:
             ),
         },
         {
-            "id": "policy_events",
+            "id": "policy_difficulty_calibration",
             "publisher": "OECD International Migration Outlook; USCIS; IRCC; Migration Policy Institute",
             "url": "https://www.oecd.org/en/publications/international-migration-outlook_1999124x.html",
             "reason": (
-                "No official cross-country file of dated policy events with numeric difficulty deltas "
-                "was found. USCIS, IRCC, and MPI publish narrative or country pages, not a bulk scored panel. "
-                "policy_events was not created."
+                "No official bulk file of visa refusal rates or points thresholds was downloaded. "
+                "The supplied policy_events difficulty_delta values were left unchanged and were not calibrated."
             ),
         },
         {
@@ -901,11 +986,20 @@ def main() -> None:
                 "columns": skilled.columns.tolist(),
                 "sha256": sha256_file(skilled_path),
             },
+            "policy_events": {
+                "path": "data/processed/policy_events.parquet",
+                "rows": int(len(policy_events)),
+                "columns": policy_events.columns.tolist(),
+                "sha256": sha256_file(policy_path),
+                "preserved_verbatim": ["difficulty_delta"],
+                "rank": "not present in the supplied file; not created",
+            },
         },
         "missingness": {
             "master": coverage(master),
             "refugees": coverage(refugees),
             "skilled_migration": coverage(skilled),
+            "policy_events": coverage(policy_events),
         },
         "sources": [
             m49_record,
@@ -916,6 +1010,7 @@ def main() -> None:
             unhcr_record,
             student_record,
             oecd_record,
+            policy_record,
         ],
         "iso3_filled_from_wpp_locid": filled.to_dict(orient="records"),
         "unmapped_migrant_stock_locations": unmapped,
@@ -944,6 +1039,12 @@ def main() -> None:
     print_coverage("master", master)
     print_coverage("refugees", refugees)
     print_coverage("skilled_migration", skilled)
+    print_coverage("policy_events", policy_events)
+    print(
+        "  rank column: "
+        + ("preserved" if "rank" in policy_events.columns else "absent in the source file, not created")
+    )
+    print("  difficulty_delta values:", policy_events["difficulty_delta"].tolist())
     print("\nSpot checks (published values, not filled):")
     usa_stock = master.loc[(master["iso3"].eq("USA")) & (master["year"].eq(2020)), "migrant_stock_persons"]
     usa_gdp = master.loc[(master["iso3"].eq("USA")) & (master["year"].eq(2020)), "gdp_pc_current_usd"]
@@ -956,6 +1057,7 @@ def main() -> None:
     print(f"\nWrote {master_path}")
     print(f"Wrote {refugee_path}")
     print(f"Wrote {skilled_path}")
+    print(f"Wrote {policy_path}")
     print(f"Wrote {manifest_path}")
     if unmapped["destination"] or unmapped["origin"]:
         print("\nMigrant-stock location codes excluded because M49 has no ISO3:")

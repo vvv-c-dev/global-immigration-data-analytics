@@ -1,0 +1,30 @@
+country,country_iso3,year,event,policy_type,difficulty_delta,source_url
+USA,USA,1965,Immigration and Nationality Act 废除配额制,配额制改革,-20,https://www.uscis.gov/about-us/our-history
+USA,USA,1990,Immigration Act 1990 扩大技术移民,技术移民扩招,-15,https://www.uscis.gov/
+USA,USA,2001,9·11 后安全审查强化,安全化,+25,https://www.dhs.gov/
+USA,USA,2017,RAISE Act 提议削减亲属移民(未通过但信号收紧),政策收紧,+10,https://www.congress.gov/
+USA,USA,2020,疫情期间移民行政令暂停移民签证,行政收紧,+15,https://www.whitehouse.gov/
+USA,USA,2022,CHIPS and Science Act STEM 签证便利,人才引进,-10,https://www.commerce.gov/
+CAN,CAN,1967,积分制(Points System)引入,技术移民,-30,https://www.canada.ca/en/immigration-refugees-citizenship.html
+CAN,CAN,1976,Immigration Act 1976 确立难民与经济类通道,制度完善,-10,https://www.canada.ca/en/immigration-refugees-citizenship.html
+CAN,CAN,2015,Express Entry 快速通道上线,技术移民提速,-15,https://www.canada.ca/en/immigration-refugees-citizenship.html
+CAN,CAN,2021,2021-2023 移民水平计划大幅提高配额,扩招,-20,https://www.canada.ca/en/immigration-refugees-citizenship.html
+CAN,CAN,2024,削减国际学签与临时居民配额,留学生收紧,+20,https://www.canada.ca/en/immigration-refugees-citizenship.html
+GBR,GBR,2002,积分制试点(Highly Skilled Migrant Programme),技术移民,-10,https://www.gov.uk/government/organisations/home-office
+GBR,GBR,2020,脱欧后新积分制(70分门槛+薪资线),积分门槛,+15,https://www.gov.uk/government/organisations/home-office
+GBR,GBR,2024,提高技术工签薪资门槛至£38,700,薪资线提高,+15,https://www.gov.uk/government/organisations/home-office
+GBR,GBR,2024,限制护理签证家属陪同,家属签收紧,+10,https://www.gov.uk/government/organisations/home-office
+GBR,GBR,2025,毕业生签证缩短至18个月移民白皮书,留学生收紧,+15,https://www.gov.uk/government/organisations/home-office
+AUS,AUS,1996,取消移民计划中的家庭类优先,政策收紧,+10,https://immi.homeaffairs.gov.au/
+AUS,AUS,2018,技术移民独立技术签证入围线60→65,门槛提高,+10,https://immi.homeaffairs.gov.au/
+AUS,AUS,2019,偏远地区签证新政,区域引导,-5,https://immi.homeaffairs.gov.au/
+AUS,AUS,2023,优化技能优先清单扩充技术移民,技术移民扩招,-10,https://immi.homeaffairs.gov.au/
+AUS,AUS,2024,国际学生签证收费提高+招生上限,留学生收紧,+20,https://immi.homeaffairs.gov.au/
+DEU,DEU,2005,首部移民法(Zuwanderungsgesetz)出台,制度建立,-15,https://www.bamf.de/
+DEU,DEU,2019,技术移民法(Fachkräfteeinwanderungsgesetz)放宽非欧盟,技术移民,-15,https://www.bamf.de/
+DEU,DEU,2023,技术移民法改革+蓝卡薪资线降至€43,800,门槛降低,-20,https://www.bamf.de/
+DEU,DEU,2023,机会卡(Chancenkarte)积分制求职签证,技术移民,-15,https://www.bamf.de/
+NZL,NZL,1991,积分制引入,技术移民,-20,https://www.immigration.govt.nz/
+NZL,NZL,2023,绿色清单与六分制简化技术移民,技术移民扩招,-15,https://www.immigration.govt.nz/
+SGP,SGP,2023,COMPASS 框架提高EP门槛,薪资/评分门槛,+10,https://www.mom.gov.sg/
+SGP,SGP,2024,EP 起薪门槛上调至S$5,500,薪资线提高,+10,https://www.mom.gov.sg/
