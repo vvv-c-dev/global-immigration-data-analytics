@@ -1,17 +1,29 @@
 """Interactive shell for net-inflow attractiveness.
 
-Tab 1 draws the bubble chart. The regression and policy-timeline tabs are
-placeholders for the following steps.
+Tab 1 draws the bubble chart. Tab 3 fits the net-migration regression.
+The policy-timeline tab is still a placeholder.
 """
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
+import statsmodels.api as sm
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 MASTER_PATH = ROOT / "data" / "processed" / "master.parquet"
+SKILLED_PATH = ROOT / "data" / "processed" / "skilled_migration.parquet"
+PREDICTORS = ("z_log_gdp", "z_hdi", "z_log_emigrant", "z_log_students")
+PREDICTOR_LABELS = {
+    "const": "截距",
+    "z_log_gdp": "人均 GDP（对数，标准化）",
+    "z_hdi": "人类发展指数（标准化）",
+    "z_log_emigrant": "侨民存量（对数，标准化）",
+    "z_log_students": "入境留学生（对数，标准化）",
+}
 FONT = "Microsoft YaHei, Segoe UI, sans-serif"
 
 # Official World Bank region labels, stripped, mapped only for display.
@@ -138,6 +150,131 @@ def bubble_figure(year_frame: pd.DataFrame, year: int) -> "px.Figure":
     return figure
 
 
+def _zscore(values: pd.Series) -> pd.Series:
+    return (values - values.mean()) / values.std(ddof=0)
+
+
+@st.cache_data
+def fit_net_migration() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """OLS of the published net-migration rate on the available attractiveness dimensions.
+
+    GTCI is omitted because no bulk score file was ingested. Predictors are
+    standardized inside the estimation sample. Students stay in their own table
+    and are joined here on ISO3 and year only for this regression.
+    """
+    master = pd.read_parquet(MASTER_PATH)
+    students = pd.read_parquet(SKILLED_PATH)[["iso3", "year", "inbound_intl_students"]]
+    frame = master.merge(students, on=["iso3", "year"], how="inner")
+    frame = frame.dropna(
+        subset=[
+            "net_migration_rate_per_1000",
+            "gdp_pc_current_usd",
+            "hdi",
+            "emigrant_stock_persons",
+            "inbound_intl_students",
+        ]
+    )
+    frame = frame.loc[
+        frame["gdp_pc_current_usd"].gt(0)
+        & frame["emigrant_stock_persons"].gt(0)
+        & frame["inbound_intl_students"].gt(0)
+        & frame["wpp_period"].eq("estimate")
+    ].copy()
+    frame["z_log_gdp"] = _zscore(np.log(frame["gdp_pc_current_usd"]))
+    frame["z_hdi"] = _zscore(frame["hdi"])
+    frame["z_log_emigrant"] = _zscore(np.log(frame["emigrant_stock_persons"]))
+    frame["z_log_students"] = _zscore(np.log(frame["inbound_intl_students"]))
+    design = sm.add_constant(frame.loc[:, PREDICTORS], has_constant="add")
+    fitted = sm.OLS(frame["net_migration_rate_per_1000"], design).fit()
+    frame["fitted"] = fitted.fittedvalues
+    frame["residual"] = fitted.resid
+    coefficients = pd.DataFrame(
+        {
+            "变量": [PREDICTOR_LABELS[name] for name in fitted.params.index],
+            "系数": fitted.params.to_numpy(),
+            "标准误": fitted.bse.to_numpy(),
+            "t": fitted.tvalues.to_numpy(),
+            "p值": fitted.pvalues.to_numpy(),
+        }
+    )
+    coefficients.attrs["n"] = int(fitted.nobs)
+    coefficients.attrs["r2"] = float(fitted.rsquared)
+    coefficients.attrs["r2_adj"] = float(fitted.rsquared_adj)
+    coefficients.attrs["countries"] = int(frame["iso3"].nunique())
+    coefficients.attrs["year_min"] = int(frame["year"].min())
+    coefficients.attrs["year_max"] = int(frame["year"].max())
+    return frame, coefficients
+
+
+def regression_figure(sample: pd.DataFrame) -> go.Figure:
+    labeled = sample.loc[sample["residual"].abs().nlargest(8).index].copy()
+    labeled["label"] = labeled["country_name"] + " " + labeled["year"].astype(str)
+    low = float(min(sample["fitted"].min(), sample["net_migration_rate_per_1000"].min()))
+    high = float(max(sample["fitted"].max(), sample["net_migration_rate_per_1000"].max()))
+    figure = go.Figure()
+    figure.add_trace(
+        go.Scatter(
+            x=sample["fitted"],
+            y=sample["net_migration_rate_per_1000"],
+            mode="markers",
+            name="国家-年",
+            marker=dict(size=9, color="#4C9AFF", opacity=0.75, line=dict(width=0.4, color="#0e1117")),
+            customdata=np.stack(
+                [sample["country_name"], sample["year"], sample["residual"]],
+                axis=1,
+            ),
+            hovertemplate=(
+                "<b>%{customdata[0]}</b><br>"
+                "年份：%{customdata[1]}<br>"
+                "拟合值：%{x:.2f}<br>"
+                "实际净迁移率：%{y:.2f}<br>"
+                "残差：%{customdata[2]:.2f}"
+                "<extra></extra>"
+            ),
+        )
+    )
+    figure.add_trace(
+        go.Scatter(
+            x=[low, high],
+            y=[low, high],
+            mode="lines",
+            name="拟合线",
+            line=dict(color="#F5C451", width=2),
+            hovertemplate="拟合值 = 实际值<extra></extra>",
+        )
+    )
+    figure.add_trace(
+        go.Scatter(
+            x=labeled["fitted"],
+            y=labeled["net_migration_rate_per_1000"],
+            mode="text",
+            text=labeled["label"],
+            textposition="top center",
+            name="绝对残差最大的 8 个点",
+            textfont=dict(family=FONT, size=12, color="#f8fafc"),
+            hoverinfo="skip",
+        )
+    )
+    figure.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="#0e1117",
+        plot_bgcolor="#161b22",
+        font=dict(family=FONT, size=16, color="#f0f3f6"),
+        title=dict(
+            text="净迁移率：实际值与 OLS 拟合值<br><sup>标签为绝对残差最大的国家-年</sup>",
+            font=dict(size=24, color="#f8fafc"),
+            x=0.01,
+            xanchor="left",
+        ),
+        xaxis=dict(title="拟合净迁移率（每千人）", gridcolor="#2a3140", zerolinecolor="#64748b"),
+        yaxis=dict(title="实际净迁移率（每千人）", gridcolor="#2a3140", zerolinecolor="#64748b"),
+        legend=dict(orientation="h", yanchor="top", y=-0.18, x=0),
+        margin=dict(l=80, r=30, t=88, b=110),
+        height=720,
+    )
+    return figure
+
+
 def main() -> None:
     st.set_page_config(
         page_title="高净流入国家的吸引力与移民难度",
@@ -161,7 +298,21 @@ def main() -> None:
         )
 
     with regression_tab:
-        st.info("回归散点还没做。下一步用 statsmodels 估计净迁移率，并在图上标出拟合线和残差。")
+        sample, coefficients = fit_net_migration()
+        st.plotly_chart(regression_figure(sample), width="stretch")
+        st.caption(
+            f"样本 {int(coefficients.attrs['n'])} 个国家-年，"
+            f"{coefficients.attrs['countries']} 个国家，"
+            f"{coefficients.attrs['year_min']}–{coefficients.attrs['year_max']} 年估计期。"
+            f"R² = {coefficients.attrs['r2']:.3f}，调整 R² = {coefficients.attrs['r2_adj']:.3f}。"
+            "因变量是 WPP 公布的每千人净迁移率。四个解释变量在样本内标准化。"
+            "侨民存量来自联合国来源国存量，入境留学生来自 UNESCO，二者按 ISO3 和年份连接。"
+            "GTCI 没有进入回归，因为没有可下载的官方分数表。2024 年中方案预测未进入样本。"
+        )
+        display = coefficients.copy()
+        for column in ("系数", "标准误", "t", "p值"):
+            display[column] = display[column].map(lambda value: f"{value:.3f}")
+        st.dataframe(display, width="stretch", hide_index=True)
 
     with timeline_tab:
         st.info("政策时间线还没做。下一步画净流入折线、政策事件竖线和难度指数面积。")
