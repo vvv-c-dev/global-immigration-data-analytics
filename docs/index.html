@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>高净流入国家的吸引力与移民难度</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/plotly.min.js"></script>
+</head>
+<body>
+  <aside>
+    <p class="nav-label">分析</p>
+    <button type="button" data-page="bubble" class="active">净流入与吸引力</button>
+    <button type="button" data-page="ranking">净流入排名</button>
+    <button type="button" data-page="score">吸引力得分</button>
+    <button type="button" data-page="regression">回归</button>
+    <button type="button" data-page="timeline">政策时间线</button>
+    <button type="button" data-page="refugee">难民</button>
+  </aside>
+  <main>
+    <h1>高净流入国家的吸引力与移民难度</h1>
+
+    <section id="bubble">
+      <div class="controls">
+        <fieldset>
+          <legend>纵轴</legend>
+          <label><input type="radio" name="metric" value="gdp" checked>人均 GDP（现价美元）</label>
+          <label><input type="radio" name="metric" value="ppp">人均 GDP（PPP）</label>
+          <label><input type="radio" name="metric" value="unemployment">失业率</label>
+        </fieldset>
+        <label class="slider">年份 <output id="bubble-year-label"></output>
+          <input id="bubble-year" type="range" min="0" value="0">
+        </label>
+      </div>
+      <div id="bubble-plot" class="plot tall"></div>
+      <p id="bubble-note" class="note"></p>
+    </section>
+
+    <section id="ranking" hidden>
+      <div class="controls">
+        <label><input id="include-projection" type="checkbox">计入 2024 年中方案预测</label>
+        <label><input id="population-floor" type="checkbox">只看年均年中人口不少于 100 万</label>
+      </div>
+      <div class="split">
+        <div id="rank-persons" class="plot"></div>
+        <div id="rank-share" class="plot"></div>
+      </div>
+      <p id="ranking-note" class="note"></p>
+    </section>
+
+    <section id="score" hidden>
+      <div class="controls">
+        <label class="slider">得分年份 <output id="score-year-label"></output>
+          <input id="score-year" type="range" min="0" value="0">
+        </label>
+        <fieldset>
+          <legend>散点图使用</legend>
+          <label><input type="radio" name="score-mode" value="scale" checked>规模得分</label>
+          <label><input type="radio" name="score-mode" value="intensity">强度得分</label>
+        </fieldset>
+      </div>
+      <div class="split">
+        <div id="score-scale" class="plot"></div>
+        <div id="score-intensity" class="plot"></div>
+      </div>
+      <div id="score-scatter" class="plot"></div>
+      <p id="score-note" class="note"></p>
+    </section>
+
+    <section id="regression" hidden>
+      <h2>完整模型</h2>
+      <div id="coef-table"></div>
+      <div class="split tables">
+        <div><h2>方差膨胀因子</h2><div id="vif-table"></div></div>
+        <div><h2>去掉 HDI</h2><div id="drop-hdi-table"></div></div>
+        <div><h2>去掉人均 GDP</h2><div id="drop-gdp-table"></div></div>
+      </div>
+      <div id="regression-plot" class="plot tall"></div>
+      <p id="regression-note" class="note"></p>
+    </section>
+
+    <section id="timeline" hidden>
+      <label>国家 <select id="timeline-country"></select></label>
+      <div id="timeline-plot" class="plot tall"></div>
+      <p id="timeline-note" class="note"></p>
+      <div id="timeline-table"></div>
+    </section>
+
+    <section id="refugee" hidden>
+      <label>国家或地区 <select id="refugee-country"></select></label>
+      <div id="refugee-plot" class="plot tall"></div>
+      <div id="refugee-table"></div>
+      <p id="refugee-note" class="note"></p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -2,9 +2,11 @@
 
 用联合国、世界银行、UNDP、UNESCO、OECD 和 UNHCR 的公开数据，比较 1990 年以来的净流入、吸引力与移民政策难度。国家连接只用 ISO3，不按国名匹配。难民和技术移民分表存放，不混进同一指标。
 
-本机应用已在运行时，直接打开：
+直接打开：
 
-**http://localhost:8501**
+**https://vvv-c-dev.github.io/global-immigration-data-analytics/**
+
+这是 GitHub Pages 上的交互页面，包含六个分析。数据由 `build_pages.py` 从 `data/processed/` 导出。本机若要改 Streamlit 版本，运行下面的命令后打开 http://localhost:8501 。
 
 ## 页面
 

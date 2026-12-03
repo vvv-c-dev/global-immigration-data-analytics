@@ -1,0 +1,76 @@
+:root {
+  color-scheme: dark;
+  --bg: #0e1117;
+  --panel: #161b22;
+  --line: #2a3140;
+  --text: #f0f3f6;
+  --muted: #b8c0cc;
+  --accent: #4c9aff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+}
+aside {
+  width: 220px;
+  flex: none;
+  padding: 28px 16px;
+  border-right: 1px solid var(--line);
+  background: #11161d;
+}
+.nav-label { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+aside button {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+aside button.active, aside button:hover {
+  background: #1c2633;
+  border-color: var(--accent);
+}
+main { flex: 1; min-width: 0; padding: 28px 32px 48px; }
+h1 { margin: 0 0 20px; font-size: 32px; font-weight: 650; }
+h2 { margin: 22px 0 8px; font-size: 18px; }
+.controls, fieldset { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { margin-right: 8px; color: var(--muted); }
+label { color: var(--text); }
+.slider { display: flex; gap: 12px; align-items: center; min-width: 280px; }
+.slider input { flex: 1; }
+select, input { accent-color: var(--accent); }
+select {
+  margin-left: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.split.tables { grid-template-columns: 1fr 1fr 1fr; align-items: start; }
+.plot { height: 640px; margin-top: 12px; }
+.plot.tall { height: 720px; }
+.note { color: var(--muted); line-height: 1.7; }
+table { width: 100%; border-collapse: collapse; background: var(--panel); }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+a { color: var(--accent); }
+@media (max-width: 1100px) {
+  body { display: block; }
+  aside { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .split, .split.tables { grid-template-columns: 1fr; }
+}
