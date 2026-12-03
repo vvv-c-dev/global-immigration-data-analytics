@@ -340,7 +340,7 @@ function timeline() {
     margin: { l: 90, r: 90, t: 88, b: 110 },
   }));
   document.querySelector("#timeline-note").textContent =
-    `净流入是 WPP 的年净迁移人数，2024 年为中方案预测。金色面积是限制在 0–100 后的显示指数，紫色虚线是未截断累加，菱形标出触及边界的年份。1990 年以前的事件不单独画竖线，但已经计入起点。原始 delta 没有被改写。OECD 签证拒签率和积分门槛没有入库，所以这里没有做校准。${clipNote(index)}`;
+    `净流入是 WPP 的年净迁移人数，2024 年为中方案预测，没有外推到 2026 年。金色面积是限制在 0–100 后的显示指数，紫色虚线是未截断累加，菱形标出触及边界的年份。原有 difficulty_delta 没有改写。2025 年至 2026 年 12 月 3 日追加的事件来自各国官网，正数表示收紧，负数表示放宽，0 表示方向混合或门槛维持不变。新加坡已宣布、2027 年 1 月 1 日才生效的起薪上调没有计入。OECD 拒签率没有用来校准。${clipNote(index)}`;
   document.querySelector("#timeline-table").innerHTML = htmlTable(country.events.map((row) => ({
     年份: row.year,
     事件: row.event,

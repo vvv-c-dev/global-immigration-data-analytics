@@ -74,7 +74,7 @@
     },
     "policy_events": {
       "path": "data/processed/policy_events.parquet",
-      "rows": 29,
+      "rows": 49,
       "columns": [
         "country",
         "country_iso3",
@@ -84,7 +84,7 @@
         "difficulty_delta",
         "source_url"
       ],
-      "sha256": "904c6bbb54e2e60330181bb805d1600706f1996318d66416bf5c277c66a5d5da",
+      "sha256": "873d71c70a2042356cb613c58693548b799650bd60f30c76c629b35b76b5ea25",
       "preserved_verbatim": [
         "difficulty_delta"
       ],
@@ -461,25 +461,25 @@
     "policy_events": [
       {
         "column": "country",
-        "non_null": 29,
+        "non_null": 49,
         "missing": 0,
         "missing_pct": 0.0,
         "iso3": 7,
         "year_min": 1965,
-        "year_max": 2025
+        "year_max": 2026
       },
       {
         "column": "country_iso3",
-        "non_null": 29,
+        "non_null": 49,
         "missing": 0,
         "missing_pct": 0.0,
         "iso3": 7,
         "year_min": 1965,
-        "year_max": 2025
+        "year_max": 2026
       },
       {
         "column": "year",
-        "non_null": 29,
+        "non_null": 49,
         "missing": 0,
         "missing_pct": 0.0,
         "iso3": null,
@@ -488,39 +488,39 @@
       },
       {
         "column": "event",
-        "non_null": 29,
+        "non_null": 49,
         "missing": 0,
         "missing_pct": 0.0,
         "iso3": 7,
         "year_min": 1965,
-        "year_max": 2025
+        "year_max": 2026
       },
       {
         "column": "policy_type",
-        "non_null": 29,
+        "non_null": 49,
         "missing": 0,
         "missing_pct": 0.0,
         "iso3": 7,
         "year_min": 1965,
-        "year_max": 2025
+        "year_max": 2026
       },
       {
         "column": "difficulty_delta",
-        "non_null": 29,
+        "non_null": 49,
         "missing": 0,
         "missing_pct": 0.0,
         "iso3": 7,
         "year_min": 1965,
-        "year_max": 2025
+        "year_max": 2026
       },
       {
         "column": "source_url",
-        "non_null": 29,
+        "non_null": 49,
         "missing": 0,
         "missing_pct": 0.0,
         "iso3": 7,
         "year_min": 1965,
-        "year_max": 2025
+        "year_max": 2026
       }
     ]
   },
@@ -674,9 +674,9 @@
       "publisher": "User-supplied event list; each row keeps its own source_url",
       "url": "data/supplied/policy_events.csv",
       "local_file": "data/supplied/policy_events.csv",
-      "bytes": 3313,
-      "sha256": "8c79d59fe3b78a292a96f8a0b9e7f4617613425d76082e89a59c4bf3cffd5513",
-      "rows": 29,
+      "bytes": 7431,
+      "sha256": "4a695da7aefe8bce87764b34d799408ab06ceadd27c2a2ee340df7d713a8b1dd",
+      "rows": 49,
       "columns": [
         "country",
         "country_iso3",
@@ -687,7 +687,7 @@
         "source_url"
       ],
       "rank_column": "absent_not_created",
-      "notes": "Copied byte-for-byte from the supplied CSV. difficulty_delta is stored as the same integer; it is not rescaled, cumulated, or replaced. No rank column is added when the file does not have one. Rows are not merged into master, refugees, or skilled_migration."
+      "notes": "The original 29 difficulty_delta values are unchanged. Rows dated 2025-2026 were appended from official pages current as of 2026-12-03. New deltas use the same sign convention and were not calibrated to visa refusal rates."
     }
   ],
   "iso3_filled_from_wpp_locid": [
