@@ -1,7 +1,7 @@
 """Interactive shell for net-inflow attractiveness.
 
-Tab 1 draws the bubble chart. Tab 3 fits the net-migration regression.
-The timeline tab plots net inflow, policy events, and an uncalibrated difficulty index.
+Tab 1 draws the bubble chart. The ranking tab lists 1990-2024 net-inflow leaders.
+Tab 3 fits the net-migration regression. The timeline tab plots policy events.
 """
 
 from pathlib import Path
@@ -398,6 +398,58 @@ def timeline_figure(
     return figure
 
 
+@st.cache_data
+def inflow_rankings() -> pd.DataFrame:
+    """Rank countries by cumulative net inflow and by mean annual inflow share.
+
+    Both measures use WPP 1990-2024, including the 2024 medium projection.
+    The share is the mean of the published per-1,000 rate divided by 10.
+    """
+    frame = pd.read_parquet(
+        MASTER_PATH,
+        columns=["iso3", "country_name", "year", "net_migration_wpp_persons", "net_migration_rate_per_1000"],
+    )
+    frame = frame.loc[frame["year"].between(1990, 2024)].dropna(
+        subset=["net_migration_wpp_persons", "net_migration_rate_per_1000"]
+    )
+    ranked = (
+        frame.groupby(["iso3", "country_name"], as_index=False)
+        .agg(
+            years=("year", "nunique"),
+            net_inflow_persons=("net_migration_wpp_persons", "sum"),
+            net_inflow_pct=("net_migration_rate_per_1000", "mean"),
+        )
+    )
+    ranked = ranked.loc[ranked["years"].ge(30)].copy()
+    ranked["net_inflow_pct"] = ranked["net_inflow_pct"] / 10
+    return ranked
+
+
+def ranking_figure(top: pd.DataFrame, value: str, title: str, axis_title: str, number_format: str) -> go.Figure:
+    ordered = top.sort_values(value, ascending=True)
+    figure = go.Figure(
+        go.Bar(
+            x=ordered[value],
+            y=ordered["country_name"],
+            orientation="h",
+            marker=dict(color="#4C9AFF"),
+            hovertemplate="%{y}<br>" + number_format + "<extra></extra>",
+        )
+    )
+    figure.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="#0e1117",
+        plot_bgcolor="#161b22",
+        font=dict(family=FONT, size=15, color="#f0f3f6"),
+        title=dict(text=title, font=dict(size=22, color="#f8fafc"), x=0.01, xanchor="left"),
+        xaxis=dict(title=axis_title, gridcolor="#2a3140"),
+        yaxis=dict(title=""),
+        margin=dict(l=20, r=24, t=64, b=56),
+        height=640,
+    )
+    return figure
+
+
 def main() -> None:
     st.set_page_config(
         page_title="高净流入国家的吸引力与移民难度",
@@ -405,7 +457,9 @@ def main() -> None:
         initial_sidebar_state="collapsed",
     )
     st.title("高净流入国家的吸引力与移民难度")
-    bubble_tab, regression_tab, timeline_tab = st.tabs(["净流入与吸引力", "回归", "政策时间线"])
+    bubble_tab, ranking_tab, regression_tab, timeline_tab = st.tabs(
+        ["净流入与吸引力", "净流入排名", "回归", "政策时间线"]
+    )
 
     with bubble_tab:
         frame = load_bubble_frame()
@@ -418,6 +472,39 @@ def main() -> None:
             "横轴由联合国 WPP 公布的每千人净迁移率除以 10 得到，表示净迁移占年中人口的百分比。"
             "气泡面积是联合国移民存量，只在 1990、1995、2000、2005、2010、2015、2020、2024 有公布值。"
             "2024 年的净流入是 WPP 中方案预测。"
+        )
+
+    with ranking_tab:
+        rankings = inflow_rankings()
+        by_persons = rankings.nlargest(15, "net_inflow_persons")
+        by_share = rankings.nlargest(15, "net_inflow_pct")
+        persons_col, share_col = st.columns(2)
+        with persons_col:
+            st.plotly_chart(
+                ranking_figure(
+                    by_persons,
+                    "net_inflow_persons",
+                    "1990–2024 累计净流入 Top 15",
+                    "累计净流入（人）",
+                    "%{x:,.0f} 人",
+                ),
+                width="stretch",
+            )
+        with share_col:
+            st.plotly_chart(
+                ranking_figure(
+                    by_share,
+                    "net_inflow_pct",
+                    "1990–2024 年均净流入占比 Top 15",
+                    "年均净流入占比（%）",
+                    "%{x:.2f}%",
+                ),
+                width="stretch",
+            )
+        st.caption(
+            "累计净流入是 WPP 年净迁移人数在 1990–2024 年的合计。"
+            "年均净流入占比是公布的每千人净迁移率的平均值再除以 10。"
+            "只保留至少有 30 个年份数据的国家或地区。2024 年是中方案预测，已经计入合计。"
         )
 
     with regression_tab:
